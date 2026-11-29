@@ -9,18 +9,19 @@
 | 1-3 Spline / スプライン | [Read](#command-13-en) | [読む](#command-13-ja) |
 | 1-4 CSYS / 座標系 | [Read](#command-14-en) | [読む](#command-14-ja) |
 | 1-5 Batch sections / 断面一括作成 | [Read](#command-15-en) | [読む](#command-15-ja) |
+| 1-6 Crop Bodies at CSYS / 座標系でボディを切り出す | [Read](#command-16-en) | [読む](#command-16-ja) |
 | End-to-end weatherstrip tutorial / 一連の操作例 | [Read](#tutorial-en) | [読む](#tutorial-ja) |
 | Update or regenerate? / 更新と再生成の違い | [Read](#updates-en) | [読む](#updates-ja) |
 
-**Evidence / 根拠:** descriptions and defaults below were checked against the current five journals in [3D_to_Draft/](../3D_to_Draft/). Illustrations are original **schematics**, not NX screenshots or evidence of live execution. No journals were run in NX for this documentation.  
-以下の動作・既定値は[3D_to_Draft/](../3D_to_Draft/)の現行5ファイルと照合しています。図は独自の**模式図**であり、NXの実画面・実行結果ではありません。今回の文書作成ではNX内でジャーナルを実行していません。
+The guides cover the six journals in [NX_Actions/](../NX_Actions/). The workflow diagrams are schematics.
+[NX_Actions/](../NX_Actions/)の6つのジャーナルを解説します。手順の図は模式図です。
 
 <a id="preparation-en"></a>
 ## Before any command — English
 
 - Work on a saved **copy** of the intended work part. Begin in **Modeling**. 1-5 additionally requires the displayed part to be the same millimeter work part.
 - Use **feature groups** in the Part Navigator, not assembly component groups, layer categories or merely selected screen objects. For 1-1 to 1-3 use **unique, nonblank group names**; names are matched without case sensitivity.
-- For **1-1 to 1-4**, put the required features **directly** in the selected group. They do not recursively descend nested groups. **1-5** recursively reads nested groups and skips suppressed members.
+- For **1-1 to 1-4**, put the required features **directly** in the selected group. They do not recursively descend nested groups. **1-5 and 1-6** recursively read nested groups and skip suppressed members.
 - **Timestamp** means NX feature history order. It is not alphabetical name order, nearest-neighbor order or the order in which you click/group features. Confirm it against the Part Navigator's history order. If a feature yields several eligible entities, their internal order is the order returned by NX; it is not separately spatially sorted.
 - The scripts **do not create the next input group**, replace previous results, or save the part automatically. Group outputs manually, and avoid accidental duplicate runs. Output numbering starts again on a new run; do not identify separate batches by names alone.
 - Associativity means geometric parent references are retained. It does **not** mean all group memberships, selections, layer categories and drawing layouts are dynamically rebuilt after every edit. Recheck results after topology changes.
@@ -33,7 +34,7 @@
 
 - 対象の作業パートを保存し、その**コピー**で作業します。**モデリング**から開始します。1-5では表示パートと作業パートを一致させ、ミリメートル単位にします。
 - パートナビゲータの**フィーチャグループ**を使用します。アセンブリのコンポーネントグループ、レイヤカテゴリ、画面上の一時選択とは異なります。1-1〜1-3のグループには**空欄でない一意の名前**が必要です。名前の照合では大文字・小文字を区別しません。
-- **1-1〜1-4**では、必要なフィーチャをグループの**直下**に置きます。入れ子のグループは再帰的に展開しません。**1-5**は入れ子を展開し、抑制されたメンバーを除外します。
+- **1-1〜1-4**では、必要なフィーチャをグループの**直下**に置きます。入れ子のグループは再帰的に展開しません。**1-5と1-6**は入れ子を展開し、抑制されたメンバーを除外します。
 - **タイムスタンプ**はNXのフィーチャ履歴順です。名前順、最近傍順、クリック順、グループに入れた順ではありません。パートナビゲータを履歴順にして確認してください。1つのフィーチャから複数の対象要素が得られる場合、その内部順序はNXの返却順であり、別途空間順には整列しません。
 - 次の入力グループの自動作成、前回結果の置換、パートの自動保存は行いません。結果を手動でグループ化し、重複実行を避けてください。再実行では連番が最初から始まるため、別の実行結果を名前だけで識別しないでください。
 - 関連付けとは、親形状への参照を保持することです。グループのメンバー、選択対象、レイヤ分類、図面配置まで、編集のたびに自動で作り直すという意味ではありません。トポロジーが変わる編集後は結果を再確認してください。
@@ -111,7 +112,7 @@ Shorter disconnected components are **excluded and reported**, not converted int
 
 ### 11. Source journal
 
-[1-1_CirclesFromCompositeGroups.vb](../3D_to_Draft/1-1_CirclesFromCompositeGroups.vb)
+[1-1_CirclesFromCompositeGroups.vb](../NX_Actions/1-1_CirclesFromCompositeGroups.vb)
 
 ### 12. Before/after review
 
@@ -185,7 +186,7 @@ Compare the [sampling illustration](assets/11-chain-samples.svg) with your sourc
 
 ### 11. ソースジャーナル
 
-[1-1_CirclesFromCompositeGroups.vb](../3D_to_Draft/1-1_CirclesFromCompositeGroups.vb)
+[1-1_CirclesFromCompositeGroups.vb](../NX_Actions/1-1_CirclesFromCompositeGroups.vb)
 
 ### 12. 作成前後の確認
 
@@ -257,7 +258,7 @@ No nested-group traversal, spatial sorting or automatic output group. Suppressed
 
 ### 11. Source journal
 
-[1-2_ArcCenterPoints_Associative.vb](../3D_to_Draft/1-2_ArcCenterPoints_Associative.vb)
+[1-2_ArcCenterPoints_Associative.vb](../NX_Actions/1-2_ArcCenterPoints_Associative.vb)
 
 ### 12. Before/after review
 
@@ -327,7 +328,7 @@ Use the [center diagram](assets/12-centers.svg) and [feature-list diagram](asset
 
 ### 11. ソースジャーナル
 
-[1-2_ArcCenterPoints_Associative.vb](../3D_to_Draft/1-2_ArcCenterPoints_Associative.vb)
+[1-2_ArcCenterPoints_Associative.vb](../NX_Actions/1-2_ArcCenterPoints_Associative.vb)
 
 ### 12. 作成前後の確認
 
@@ -398,7 +399,7 @@ No nearest-neighbor reordering, closed spline option, interactive endpoint conti
 
 ### 11. Source journal
 
-[1-3_SplineThroughGroupPoints.vb](../3D_to_Draft/1-3_SplineThroughGroupPoints.vb)
+[1-3_SplineThroughGroupPoints.vb](../NX_Actions/1-3_SplineThroughGroupPoints.vb)
 
 ### 12. Before/after review
 
@@ -467,7 +468,7 @@ Compare the [order](assets/13-order.svg) and [through-points](assets/13-through-
 
 ### 11. ソースジャーナル
 
-[1-3_SplineThroughGroupPoints.vb](../3D_to_Draft/1-3_SplineThroughGroupPoints.vb)
+[1-3_SplineThroughGroupPoints.vb](../NX_Actions/1-3_SplineThroughGroupPoints.vb)
 
 ### 12. 作成前後の確認
 
@@ -551,7 +552,7 @@ No nested point-group traversal, surface smoothing, manual nearest-face override
 
 ### 11. Source journal
 
-[1-4_CoordinateSystems_PointSplineSurface.vb](../3D_to_Draft/1-4_CoordinateSystems_PointSplineSurface.vb)
+[1-4_CoordinateSystems_PointSplineSurface.vb](../NX_Actions/1-4_CoordinateSystems_PointSplineSurface.vb)
 
 ### 12. Before/after review
 
@@ -635,7 +636,7 @@ Compare the initial [inputs](assets/14-inputs.svg) with the array. Check **Z tan
 
 ### 11. ソースジャーナル
 
-[1-4_CoordinateSystems_PointSplineSurface.vb](../3D_to_Draft/1-4_CoordinateSystems_PointSplineSurface.vb)
+[1-4_CoordinateSystems_PointSplineSurface.vb](../NX_Actions/1-4_CoordinateSystems_PointSplineSurface.vb)
 
 ### 12. 作成前後の確認
 
@@ -806,7 +807,7 @@ Logs can contain model/group identifiers. Review them before sharing and follow 
 
 ### 11. Source journal
 
-Use [3D_to_Draft/1-5_Drafting.vb](../3D_to_Draft/1-5_Drafting.vb) for the production button, **not** the older sphere-based [Testing/SealSectionBatchTest.vb](../Testing/SealSectionBatchTest.vb). Experimental documents are historical context, not installation prerequisites.
+Use [NX_Actions/1-5_Drafting.vb](../NX_Actions/1-5_Drafting.vb) for the production button, **not** the older sphere-based [Testing/SealSectionBatchTest.vb](../Testing/SealSectionBatchTest.vb). Experimental documents are historical context, not installation prerequisites.
 
 ### 12. Before/after review — acceptance checklist
 
@@ -982,7 +983,7 @@ Y = 図面高さ - 間隔 - span/2 - 行 × pitch
 
 ### 11. ソースジャーナル
 
-本体のボタンには[3D_to_Draft/1-5_Drafting.vb](../3D_to_Draft/1-5_Drafting.vb)を使用します。旧式の球を用いる[Testing/SealSectionBatchTest.vb](../Testing/SealSectionBatchTest.vb)ではありません。実験資料は過去の技術背景であり、導入の前提条件ではありません。
+本体のボタンには[NX_Actions/1-5_Drafting.vb](../NX_Actions/1-5_Drafting.vb)を使用します。旧式の球を用いる[Testing/SealSectionBatchTest.vb](../Testing/SealSectionBatchTest.vb)ではありません。実験資料は過去の技術背景であり、導入の前提条件ではありません。
 
 ### 12. 作成前後の確認 — 受入チェック
 
@@ -998,6 +999,36 @@ Y = 図面高さ - 間隔 - span/2 - 行 × pitch
 - [ ] **保存性：** 受け入れたパート・図面を保存して開き直し、結果を再確認する。
 
 ---
+
+<a id="command-16-en"></a>
+## 1-6 — Crop Bodies at CSYS
+
+Use this command in **Modeling** when you need 3D patches to inspect or reuse. Each CSYS crops from the original sheet or solid, so a body that spans several stations can produce a separate result at each one.
+
+1. Display the work part that owns the bodies and datum features. Run the [1-6 journal](../NX_Actions/1-6_CropBodiesAtCSYS.vb) or click its ribbon button.
+2. For **Datum CSYS feature group**, choose the group of crop centers. For **Sheet / solid body feature or feature group**, choose one body-producing feature or a group. Nested groups are included, suppressed members are skipped, and each distinct body is processed once per CSYS.
+3. Enter **Sphere diameter** in the length unit shown and click **Crop**. The default is 80. In a millimeter part, 80 gives a radius of 40 mm around each CSYS origin.
+
+The journal keeps the material or sheet area inside the sphere. It shows the resulting bodies and hides the cutters and each source that yielded a crop. A body entirely inside produces a copy. Empty or tangent pairs are counted separately. One **Undo** reverses the batch.
+
+**If a sheet trim reports NX 670362**, NX found gaps in the intersection. After trying both trim directions, 1-6 retries that pair with a cube inscribed in the sphere. Its corners touch the sphere and its side is the diameter divided by √3. Look for `CROP_BOX_CSYS_` in the Part Navigator to identify these smaller patches. Spherical results use `CROP_CSYS_`. The completion dialog shows the fallback and failure counts. For any failure, check the Listing Window for the CSYS, source body and error.
+
+In NX 2406 tests on a door panel with 30 centers, diameter 80 mm produced 29 spherical crops and one box crop. Diameter 120 mm produced 28 spherical crops and two box crops. Both runs produced results at all 30 locations.
+
+<a id="command-16-ja"></a>
+## 1-6 — 座標系を基準にボディを切り出す
+
+**モデリング**でシートやソリッドの一部を取り出し、その形状を確認したり別の作業に使ったりするコマンドです。座標系ごとに元のボディから切り出すため、複数の位置にまたがるボディからも、それぞれの位置で結果が得られます。
+
+1. ボディとデータム座標系が属する作業パートを表示し、[1-6のジャーナル](../NX_Actions/1-6_CropBodiesAtCSYS.vb)を再生するか、登録したリボンボタンを押します。
+2. **Datum CSYS feature group** で切り出しの中心となる座標系のグループを選びます。**Sheet / solid body feature or feature group** では、対象ボディを生成したフィーチャを1つ、またはフィーチャグループを選びます。入れ子のグループも対象です。抑制されたメンバーは除外し、同じボディは各座標系につき1回だけ処理します。
+3. **Sphere diameter** に表示された長さ単位で球の直径を入力し、**Crop** を押します。既定値は80です。ミリメートル単位のパートなら、80で各原点から半径40 mmの範囲を切り出します。
+
+球内にあるシートまたはソリッドの部分が表示され、カッターと、結果が得られた元ボディは非表示になります。ボディ全体が球内に収まる場合はコピーが作成されます。交差しない組み合わせと接するだけの組み合わせは、失敗とは別に集計されます。**元に戻す**を1回実行すると一括処理を取り消せます。
+
+**シートのトリムでNXエラー670362が出た場合**は、面と球の交線に隙間が生じています。両方向のトリムを試しても切り出せない場合、その組み合わせだけ球に内接する立方体で再試行します。立方体の一辺は球の直径÷√3です。パートナビゲータでは、立方体で切り出した小さめの結果には `CROP_BOX_CSYS_`、球で切り出した結果には `CROP_CSYS_` が付きます。完了ダイアログで立方体を使用した件数と失敗件数を確認できます。失敗した座標系、対象ボディ、エラーの詳細はリストウィンドウに表示されます。
+
+NX 2406でドアパネルの30か所を検証した結果、直径80 mmでは球29件・立方体1件、直径120 mmでは球28件・立方体2件となり、いずれも30か所すべてで切り出せました。
 
 <a id="updates-en"></a>
 ## Update, refresh or regenerate? — English
@@ -1016,7 +1047,7 @@ Y = 図面高さ - 間隔 - span/2 - 行 × pitch
 
 ### Optional refresh — not part of installation
 
-[Testing/SealSectionDraftRefreshTest.vb](../Testing/SealSectionDraftRefreshTest.vb) is a separate experimental journal; see its [technical notes](../Testing/SealSectionDraftRefreshTest.md). On a backup, **open the generated sheet in Drafting**, update model geometry, then play that journal. It takes no input selections/dimensions.
+The [historical test notes](../Testing/SealSectionDiskBatchTest.md) describe a separate experimental journal, `SealSectionDraftRefreshTest.vb`. If you have a copy of that journal, open the generated sheet in Drafting on a backup part, update model geometry, and play it.
 
 It reuses the **current intersection outputs and existing generated base views on the current sheet**, reapplies recorded source layers, excludes bodies within views, reapplies view-dependent curve erasures and preserves each CSYS origin's current drawing position as bounds change. It does **not** create new sections, rescan skipped categories, change the cutting size, reflow the grid or create another sheet. It may remove manual erasures on a sector's own curves; globally blanked curves are not unblanked. Metadata/CSYS must still resolve; unexpected ownership states stop the repair.
 
@@ -1039,7 +1070,7 @@ Historical notes report NX 2406 compilation; live verification of your particula
 
 ### 任意の表示更新 — 導入には不要
 
-[Testing/SealSectionDraftRefreshTest.vb](../Testing/SealSectionDraftRefreshTest.vb)は別の実験用ジャーナルです。[技術資料](../Testing/SealSectionDraftRefreshTest.md)も参照してください。バックアップ上で**生成済みのシートをドラフティングで開き**、モデル形状を更新してから再生します。選択・寸法入力はありません。
+[過去のテスト記録](../Testing/SealSectionDiskBatchTest.md)には、別の実験用ジャーナル `SealSectionDraftRefreshTest.vb` の説明があります。このジャーナルをお持ちの場合は、パートのコピーで生成済みのシートをドラフティングで開き、モデル形状を更新してから再生します。
 
 **現在の交線出力と、現在シート上の既存の生成済みベースビュー**を再使用します。記録済みレイヤ、ビュー内のボディ除外、曲線のビュー依存表示を再適用し、表示範囲が変わっても各CSYS原点の図面位置を保持します。新しい断面の作成、空分類の再走査、寸法変更、格子の再配置、新規シート作成は行いません。自断面の曲線への手動の表示消去を解除する場合があり、全体で非表示にした曲線は再表示しません。属性と座標系の対応が必要で、所有関係が不明な状態では停止します。
 

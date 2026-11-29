@@ -118,7 +118,7 @@ visual isolation before retrying any outline addition. Outlines remain disabled.
 ## Baseline rollback history
 
 All outline experiments and visibility optimizations have been removed from both
-VB scripts. `3D_to_Draft/1-5_Drafting.vb` is an exact copy of this journal.
+VB scripts. `NX_Actions/1-5_Drafting.vb` is an exact copy of this journal.
 The code matches the committed v5.1 generator apart from the requested default
 values and explanatory text: square side 50 mm and circle radius 25 mm.
 Timing logs and inherited source layers remain. Cutting boundaries are hidden;
@@ -282,7 +282,7 @@ different bodies or sectors. In this case DraftSight cannot distinguish panel
 categories by layer, because the input did not distinguish them either.
 
 Input prompts, selection instructions, dimension guidance and buttons in the
-group picker are shown in both English and Japanese. The four `3D_to_Draft` VB
+group picker are shown in both English and Japanese. The four `NX_Actions` VB
 journals also have bilingual input dialogs and input-validation guidance.
 They are saved as UTF-8 with BOM so Japanese text is preserved by the Windows
 journal compiler. Diagnostic logs and NX-provided exception text are not fully
