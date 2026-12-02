@@ -2,7 +2,7 @@
 
 [Home / ホーム](../README.md) · [Command guide / 操作ガイド](COMMAND_GUIDE.md) · [English](#english) · [日本語](#japanese)
 
-**Read once, then use the six buttons inside NX. / 一度設定すれば、NX内の6つのボタンから実行できます。**
+**Read once, then use the seven buttons inside NX. / 一度設定すれば、NX内の7つのボタンから実行できます。**
 
 <a id="english"></a>
 ## English
@@ -16,13 +16,14 @@
 - A suitable **work part** with the required geometry and feature groups. Use **Modeling** for 1-1 to 1-4; their code checks for a work part but does not establish that running them from Drafting is supported. For 1-5, start in **Modeling**, with the **work part also displayed**, in **millimeters**. It switches to Drafting when creating the sheet.
 - No separate Python installation, GitHub account, Git installation or standalone compiler is needed.
 
-**Journal versus plugin.** A `.vb` journal is NX Open source that NX compiles and executes when you play it. A plugin is typically a separately built/deployed extension. These six tools use the **journal** workflow: do not double-click the `.vb` in Explorer and do not compile it yourself. Keep NX's installed runtime and libraries intact.
+**Journal versus plugin.** A `.vb` journal is NX Open source that NX compiles and executes when you play it. A plugin is typically a separately built/deployed extension. These seven tools use the **journal** workflow: do not double-click the `.vb` in Explorer and do not compile it yourself. Keep NX's installed runtime and libraries intact.
 
 | Command | Evidence in this repository | Compatibility statement |
 |---|---|---|
 | 1-1, 1-2, 1-3, 1-4 | Source headers identify NX 2306; Windows Forms / NXOpenUI dialogs | Intended baseline, not a live-tested release matrix |
 | 1-5 | Source header identifies NX 2406; square/circle intersection and Drafting APIs | Validate on NX 2406 first; do not assume NX 2306 support |
 | 1-6 | NX 2406 sheet and solid crop tests | Runs in Modeling on the displayed work part. Enter the sphere diameter in the displayed length unit. |
+| 1-7 | Grouped STEP exports checked in NX 2306. Journal compiled against NX 2306 and 2412. | Uses the installed STEP AP214 translator. |
 | Optional experimental refresh | Technical notes report NX 2406 compilation | Optional, not a required installation step |
 
 For 1-5, compare the generated sections with your model. The [disk-test notes](../Testing/SealSectionDiskBatchTest.md) cover several revisions of the drafting workflow. For 1-6, the [crop guide](COMMAND_GUIDE.md#command-16-en) describes the NX 2406 checks and how to identify a box result.
@@ -43,7 +44,7 @@ For 1-5, compare the generated sections with your model. The [disk-test notes](.
    C:\NX_Tools\NX_QualityOfLife\
        NX_Actions\
        docs\
-       Testing\       (optional; not used by the six buttons)
+       Testing\       (optional; not used by the seven buttons)
    ```
 
 5. Confirm that the actual journal exists at, for example, `C:\NX_Tools\NX_QualityOfLife\NX_Actions\1-2_ArcCenterPoints_Associative.vb`.
@@ -95,6 +96,7 @@ All files below are in [NX_Actions/](../NX_Actions/). The full filenames matter.
 | <img src="../NX_Actions/1-4_CoordinateSystems_PointSplineSurface.png" width="48" alt="1-4 original icon / 元のアイコン"> | [1-4_CoordinateSystems_PointSplineSurface.vb](../NX_Actions/1-4_CoordinateSystems_PointSplineSurface.vb) | [1-4_CoordinateSystems_PointSplineSurface.bmp](../NX_Actions/1-4_CoordinateSystems_PointSplineSurface.bmp) |
 | <img src="../NX_Actions/1-5_Drafting.png" width="48" alt="1-5 original icon / 元のアイコン"> | [1-5_Drafting.vb](../NX_Actions/1-5_Drafting.vb) | [1-5_Drafting.bmp](../NX_Actions/1-5_Drafting.bmp) |
 | <img src="../NX_Actions/1-6_CropBodiesAtCSYS.png" width="48" alt="1-6 crop / ボディ切り出し"> | [1-6_CropBodiesAtCSYS.vb](../NX_Actions/1-6_CropBodiesAtCSYS.vb) | [1-6_CropBodiesAtCSYS.bmp](../NX_Actions/1-6_CropBodiesAtCSYS.bmp) |
+| <img src="../NX_Actions/1-7_OrderedStepExport.png" width="48" alt="1-7 grouped STEP export"> | [1-7_OrderedStepExport.vb](../NX_Actions/1-7_OrderedStepExport.vb) | [1-7_OrderedStepExport.bmp](../NX_Actions/1-7_OrderedStepExport.bmp) |
 
 <a id="first-run-en"></a>
 ### D — Run the first journal manually
@@ -111,7 +113,7 @@ All files below are in [NX_Actions/](../NX_Actions/). The full filenames matter.
 Testing this way separates a **model/journal problem** from a **button-path problem**. The journals do not save the work part for you.
 
 <a id="ribbon-en"></a>
-### E — Create the six ribbon buttons
+### E — Create the seven ribbon buttons
 
 ![Schematic ribbon action and image setup / リボンの実行ファイルと画像の設定模式図](assets/install-ribbon.svg)
 
@@ -129,7 +131,7 @@ The following is a **verified workflow pattern**, not an exact reproduction of e
 10. Use **Change Button Image / Change Button Icon** on the command's context menu. Browse to its exact matching `.bmp` from the [file-pair table](#files-en), not the `.ico`.
 11. Enter useful **Button Message Text / tooltip** describing the input and result, not just “Run”.
 12. Accept the action settings, finish/close Customize, then click the new button on the same test part.
-13. Repeat for all six. If your role keeps application-specific layouts, make them available in the required application and test there. **1-5 starts in Modeling**, so it does not need a Drafting button to begin.
+13. Repeat for all seven. If your role keeps application-specific layouts, make them available in the required application and test there. **1-5 starts in Modeling**, so it does not need a Drafting button to begin.
 14. Save the customization/role as described below, restart NX normally when convenient, and verify that the buttons persist.
 
 | Suggested button name | Example tooltip |
@@ -140,6 +142,7 @@ The following is a **verified workflow pattern**, not an exact reproduction of e
 | 1-4 Create CSYS | Points + spline + surface → Datum CSYS; first-point test initially |
 | 1-5 Batch Sections | Millimeter work part: bodies + CSYS → local sections and drawing |
 | 1-6 Crop Bodies at CSYS | Crop sheet or solid bodies around each CSYS origin using the specified sphere diameter |
+| 1-7 Ordered STEP Export | Export each selection group as one numbered STEP file |
 
 #### Retain the layout and back up your role
 
@@ -186,13 +189,14 @@ The following is a **verified workflow pattern**, not an exact reproduction of e
 - 必要な形状とフィーチャグループを含む**作業パート**を用意します。1-1〜1-4は**モデリング**で使用してください。作業パートの有無はコードで確認していますが、ドラフティングからの実行に対応することまでは確認されていません。1-5は**ミリメートル単位**で、**作業パートと表示パートを一致**させ、**モデリング**から開始します。図面作成時に自動でドラフティングへ移ります。
 - Python、GitHubアカウント、Git、単独のコンパイラを別途用意する必要はありません。
 
-**ジャーナルとプラグインの違い：** `.vb`ジャーナルは、再生時にNXがコンパイルして実行するNX Openのソースファイルです。プラグインは通常、あらかじめビルドして配置する拡張機能です。この6つのツールは**ジャーナル方式**なので、エクスプローラで`.vb`をダブルクリックしたり、ご自身でコンパイルしたりする必要はありません。NX付属のランタイムやライブラリは変更しないでください。
+**ジャーナルとプラグインの違い：** `.vb`ジャーナルは、再生時にNXがコンパイルして実行するNX Openのソースファイルです。プラグインは通常、あらかじめビルドして配置する拡張機能です。この7つのツールは**ジャーナル方式**なので、エクスプローラで`.vb`をダブルクリックしたり、ご自身でコンパイルしたりする必要はありません。NX付属のランタイムやライブラリは変更しないでください。
 
 | コマンド | リポジトリ内の根拠 | 互換性について |
 |---|---|---|
 | 1-1、1-2、1-3、1-4 | ソース冒頭にNX 2306と記載。Windows Forms / NXOpenUIのダイアログを使用 | 想定環境の記載であり、実機検証済みバージョン一覧ではありません |
 | 1-5 | ソース冒頭にNX 2406と記載。正方形・円の交線とドラフティングAPIを使用 | まずNX 2406で確認してください。NX 2306対応とは断定できません |
 | 1-6 | NX 2406でシート・ソリッドの切り出しを検証 | モデリングで表示中の作業パートを対象に、画面に表示された長さ単位で球の直径を入力します。 |
+| 1-7 | NX 2306でグループごとのSTEP出力を確認。NX 2306・2412でコンパイル確認。 | NX付属のSTEP AP214トランスレータを使用します。 |
 | 任意の実験用表示更新ツール | 技術資料にNX 2406でのコンパイル報告あり | 導入に必須ではありません |
 
 1-5では生成した断面を使用モデルと照合してください。[断面テストの記録](../Testing/SealSectionDiskBatchTest.md)には複数の改訂での結果が含まれます。1-6のNX 2406での検証内容と立方体で切り出した結果の見分け方は[操作ガイド](COMMAND_GUIDE.md#command-16-ja)を参照してください。
@@ -213,7 +217,7 @@ The following is a **verified workflow pattern**, not an exact reproduction of e
    C:\NX_Tools\NX_QualityOfLife\
        NX_Actions\
        docs\
-       Testing\       (任意。6つのボタンでは使用しません)
+       Testing\       (任意。7つのボタンでは使用しません)
    ```
 
 5. 例として、`C:\NX_Tools\NX_QualityOfLife\NX_Actions\1-2_ArcCenterPoints_Associative.vb`が実際に存在することを確認します。
@@ -251,7 +255,7 @@ git clone https://github.com/stefanoKS/NX_QualityOfLife.git
 | `.png` | アイコンのプレビュー・ドキュメント表示用 |
 | `.ico` | 任意のアイコン形式。このリボン設定では**不要** |
 
-**配布済みのBMPはそのまま使用できます。PNGからICOへの変換、アイコン生成、代替アイコンの作成は不要です。** [正確な対応表と6つのプレビュー](#files-en)を参照してください。表のプレビューは元のPNGですが、NXの画像設定には対応する**BMP**を選びます。すべて[NX_Actions/](../NX_Actions/)に入っています。省略せず、完全に一致する名前を選んでください。
+**配布済みのBMPはそのまま使用できます。PNGからICOへの変換、アイコン生成、代替アイコンの作成は不要です。** [正確な対応表と7つのプレビュー](#files-en)を参照してください。表のプレビューは元のPNGですが、NXの画像設定には対応する**BMP**を選びます。すべて[NX_Actions/](../NX_Actions/)に入っています。省略せず、完全に一致する名前を選んでください。
 
 <a id="first-run-ja"></a>
 ### D — 最初にジャーナルを手動で再生する
@@ -268,7 +272,7 @@ git clone https://github.com/stefanoKS/NX_QualityOfLife.git
 この手順で、**モデル・ジャーナルの問題**と**ボタンの参照先の問題**を切り分けられます。ジャーナルは作業パートを自動保存しません。
 
 <a id="ribbon-ja"></a>
-### E — 6つのリボンボタンを作成する
+### E — 7つのリボンボタンを作成する
 
 ![リボンの実行ファイルと画像を設定 / Ribbon setup](assets/install-ribbon.svg)
 
@@ -286,7 +290,7 @@ git clone https://github.com/stefanoKS/NX_QualityOfLife.git
 10. コマンドの右クリックメニューの**ボタン画像／アイコンの変更（Change Button Image / Change Button Icon）**で、[対応表](#files-en)と同じ`.bmp`を選びます。`.ico`ではありません。
 11. **ボタンメッセージ（Button Message Text）／ツールチップ**に、入力と結果が分かる説明を設定します。「実行」だけでなく用途を記載してください。
 12. アクション設定を確定し、カスタマイズを終了してから、同じテスト用パートでボタンを押します。
-13. 6つ分繰り返します。アプリケーションごとに配置を保持するロールでは、必要なアプリケーションで表示・動作を確認してください。**1-5もモデリングから開始**するため、開始用にドラフティング側のボタンを用意する必要はありません。
+13. 7つ分繰り返します。アプリケーションごとに配置を保持するロールでは、必要なアプリケーションで表示・動作を確認してください。**1-5もモデリングから開始**するため、開始用にドラフティング側のボタンを用意する必要はありません。
 14. 下記の方法で配置・ロールを保存し、都合のよいときにNXを通常終了・再起動して、設定が残ることを確認します。
 
 | 推奨ボタン名 | ツールチップの例 |
@@ -297,6 +301,7 @@ git clone https://github.com/stefanoKS/NX_QualityOfLife.git
 | 1-4 Create CSYS | 点群＋スプライン＋面からデータム座標系を作成。既定で全点を処理。Y・X反転とX・Z反転を組み合わせ可能 |
 | 1-5 Batch Sections | ミリメートル単位の作業パート：ボディ＋座標系から局所断面と図面を作成 |
 | 1-6 Crop Bodies at CSYS | 指定した直径の球で、各データム座標系の原点周辺のシート・ソリッドを切り出します |
+| 1-7 Ordered STEP Export | 選択した組ごとに連番のSTEPファイルを書き出します |
 
 #### 配置の保持とロールのバックアップ
 
