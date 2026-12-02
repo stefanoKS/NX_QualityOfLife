@@ -15,7 +15,7 @@
 
 Commands 1-1 through 1-5 take composite curves through to section drawings. Use 1-6 in Modeling to keep a local piece of each sheet or solid around every selected datum CSYS.
 
-**1-7 Ordered STEP Export** runs independently. Play the [journal](NX_Actions/1-7_OrderedStepExport.vb), enter a prefix such as `DoorSeal`, and choose an output folder in Windows Explorer. Select all components or solid/sheet bodies for the first file, then click **OK**. Choose **Next** to select another group or **Export** to write the queued files. For example, selecting A and B together produces `DoorSeal_1.stp`. Selecting C in the next group produces `DoorSeal_2.stp`. If a numbered file already exists, choose another prefix or folder.
+**1-7 Ordered STEP Export** runs independently. Play the [journal](NX_Actions/1-7_OrderedStepExport.vb), enter a prefix such as `DoorSeal`, and choose an output folder in Windows Explorer. Select the entities for the first file, then click **OK**. You can mix whole components, solid or sheet bodies, individual faces and edges, curves, points, and coordinate systems. For a Datum CSYS, select the feature in the Part Navigator to include its origin and orientation. Choose **Next** to select another group or **Export** to write the queued files. For example, selecting A and B together produces `DoorSeal_1.stp`. Selecting C in the next group produces `DoorSeal_2.stp`. If a numbered file already exists, choose another prefix or folder.
 
 ### Start here
 
@@ -35,7 +35,7 @@ Commands 1-1 through 1-5 take composite curves through to section drawings. Use 
 | <img src="NX_Actions/1-4_CoordinateSystems_PointSplineSurface.png" width="48" alt="1-4 coordinate system icon"> | **1-4 Create CSYS** | [Points + spline + surface → associative Datum CSYS](docs/COMMAND_GUIDE.md#command-14-en) |
 | <img src="NX_Actions/1-5_Drafting.png" width="48" alt="1-5 batch section icon"> | **1-5 Batch Sections** | [Bodies + Datum CSYS → bounded intersection curves and 1:1 drawing views](docs/COMMAND_GUIDE.md#command-15-en) |
 | <img src="NX_Actions/1-6_CropBodiesAtCSYS.png" width="48" alt="sphere crop icon"> | **1-6 Crop Bodies at CSYS** | [Keep local sheet or solid bodies inside a sphere at each CSYS](docs/COMMAND_GUIDE.md#command-16-en) |
-| <img src="NX_Actions/1-7_OrderedStepExport.png" width="48" alt="grouped STEP export"> | **1-7 Ordered STEP Export** | [Select one or more components or bodies per numbered STEP file](NX_Actions/1-7_OrderedStepExport.vb) |
+| <img src="NX_Actions/1-7_OrderedStepExport.png" width="48" alt="grouped STEP export"> | **1-7 Ordered STEP Export** | [Group geometry and coordinate systems in numbered STEP files](NX_Actions/1-7_OrderedStepExport.vb) |
 
 ### Environment and verification
 
@@ -50,7 +50,7 @@ Commands 1-1 through 1-5 take composite curves through to section drawings. Use 
 
 1-1〜1-5は複合曲線から断面図を作成する一連のコマンドです。1-6はモデリングで使用し、各データム座標系の周囲にあるシートまたはソリッドの一部を切り出します。
 
-**1-7 STEP連番出力**は単独で使用できます。[ジャーナル](NX_Actions/1-7_OrderedStepExport.vb)を再生し、接頭辞（例：`DoorSeal`）を入力して、エクスプローラーで出力フォルダを選びます。1ファイルにまとめるコンポーネントやソリッド／シートボディを複数選択して **OK** を押します。**Next** で次の組を選択し、最後に **Export** で一覧のファイルを出力します。たとえば、最初に選んだAとBは `DoorSeal_1.stp` に、次に選んだCは `DoorSeal_2.stp` に入ります。同名ファイルがある場合は、別の接頭辞またはフォルダを指定してください。
+**1-7 STEP連番出力**は単独で使用できます。[ジャーナル](NX_Actions/1-7_OrderedStepExport.vb)を再生し、接頭辞（例：`DoorSeal`）を入力して、エクスプローラーで出力フォルダを選びます。1ファイルにまとめる要素を複数選択して **OK** を押します。コンポーネント、ソリッド／シートボディ、個別の面・エッジ、曲線、点、座標系を混在させることができます。データム座標系はパートナビゲータでフィーチャを選ぶと、原点と向きが出力されます。**Next** で次の組を選択し、最後に **Export** で一覧のファイルを出力します。たとえば、最初に選んだAとBは `DoorSeal_1.stp` に、次に選んだCは `DoorSeal_2.stp` に入ります。同名ファイルがある場合は、別の接頭辞またはフォルダを指定してください。
 
 ### はじめに
 
@@ -70,7 +70,7 @@ Commands 1-1 through 1-5 take composite curves through to section drawings. Use 
 | <img src="NX_Actions/1-4_CoordinateSystems_PointSplineSurface.png" width="48" alt="1-4 座標系のアイコン"> | **1-4 Create CSYS** | [点＋スプライン＋面から関連付けデータム座標系を作成](docs/COMMAND_GUIDE.md#command-14-ja) |
 | <img src="NX_Actions/1-5_Drafting.png" width="48" alt="1-5 断面のアイコン"> | **1-5 Batch Sections** | [ボディ＋データム座標系から有界交線と1:1の図面ビューを作成](docs/COMMAND_GUIDE.md#command-15-ja) |
 | <img src="NX_Actions/1-6_CropBodiesAtCSYS.png" width="48" alt="ボディ切り出しのアイコン"> | **1-6 Crop Bodies at CSYS** | [各データム座標系を中心とする球内のシート・ソリッドを切り出す](docs/COMMAND_GUIDE.md#command-16-ja) |
-| <img src="NX_Actions/1-7_OrderedStepExport.png" width="48" alt="STEP連番出力"> | **1-7 Ordered STEP Export** | [複数のコンポーネントやボディを組ごとにSTEPファイルへ出力](NX_Actions/1-7_OrderedStepExport.vb) |
+| <img src="NX_Actions/1-7_OrderedStepExport.png" width="48" alt="STEP連番出力"> | **1-7 Ordered STEP Export** | [形状と座標系を組ごとにSTEPファイルへ出力](NX_Actions/1-7_OrderedStepExport.vb) |
 
 ### 使用環境と検証状況
 

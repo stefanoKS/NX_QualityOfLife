@@ -8,10 +8,14 @@ Imports System.Windows.Forms
 Imports Microsoft.VisualBasic
 Imports NXOpen
 Imports NXOpen.Assemblies
+Imports NXOpen.Features
 Imports NXOpen.UF
 
 Module OrderedStepExport
     Private Const Title As String = "Ordered STEP Export"
+    Private ReadOnly wireAndCsysTypes As Integer() = {
+        UFConstants.UF_point_type, UFConstants.UF_line_type, UFConstants.UF_circle_type,
+        UFConstants.UF_conic_type, UFConstants.UF_spline_type, UFConstants.UF_coordinate_system_type}
 
     Public Sub Main()
         Dim session As Session = Session.GetSession()
@@ -102,21 +106,27 @@ Module OrderedStepExport
 
     Private Function SelectGroups(prefix As String) As List(Of List(Of NXObject))
         Dim groups As New List(Of List(Of NXObject))()
-        Dim masks As Selection.MaskTriple() = {
+        Dim masks As New List(Of Selection.MaskTriple) From {
             New Selection.MaskTriple(UFConstants.UF_component_type, 0, 0),
+            New Selection.MaskTriple(UFConstants.UF_feature_type, UFConstants.UF_all_subtype, 0),
+            New Selection.MaskTriple(UFConstants.UF_solid_type, 0, UFConstants.UF_UI_SEL_FEATURE_ANY_FACE),
+            New Selection.MaskTriple(UFConstants.UF_solid_type, 0, UFConstants.UF_UI_SEL_FEATURE_ANY_EDGE),
             New Selection.MaskTriple(UFConstants.UF_solid_type, 0, UFConstants.UF_UI_SEL_FEATURE_SOLID_BODY),
             New Selection.MaskTriple(UFConstants.UF_solid_type, 0, UFConstants.UF_UI_SEL_FEATURE_SHEET_BODY)}
+        For Each kind As Integer In wireAndCsysTypes
+            masks.Add(New Selection.MaskTriple(kind, UFConstants.UF_all_subtype, 0))
+        Next
         Do
             Dim selected As TaggedObject() = Nothing
             Dim name As String = FileNameFor(prefix, groups.Count + 1)
             Dim response As Selection.Response = UI.GetUI().SelectionManager.SelectTaggedObjects(
-                "Select all components or bodies for this file, then click OK.", name,
+                "Select geometry, coordinate systems or components for this file, then click OK.", name,
                 Selection.SelectionScope.AnyInAssembly, Selection.SelectionAction.ClearAndEnableSpecific,
-                False, False, masks, selected)
+                True, False, masks.ToArray(), selected)
             If response = Selection.Response.Ok AndAlso selected IsNot Nothing Then
                 Dim group As New List(Of NXObject)()
                 For Each item As TaggedObject In selected
-                    If TypeOf item Is Component OrElse TypeOf item Is Body Then group.Add(DirectCast(item, NXObject))
+                    group.Add(DirectCast(item, NXObject))
                 Next
                 If group.Count = 0 Then Continue Do
                 groups.Add(group)
@@ -200,7 +210,87 @@ Module OrderedStepExport
     End Sub
 
     Private Sub ExportOne(session As Session, part As Part, group As List(Of NXObject), output As String, settings As String)
+        Dim geometry As New List(Of NXObject)()
+        For Each item As NXObject In group
+            Dim countBefore As Integer = geometry.Count
+            If TypeOf item Is Component Then
+                CollectOccurrenceGeometry(DirectCast(item, Component), geometry)
+            ElseIf TypeOf item Is Feature Then
+                CollectFeatureGeometry(DirectCast(item, Feature), geometry)
+            Else
+                geometry.Add(item)
+            End If
+            If geometry.Count = countBefore Then Throw New InvalidOperationException("No exportable STEP geometry in " & item.JournalIdentifier)
+        Next
+        Dim temporary As Boolean = geometry.Exists(Function(item) TypeOf item Is Face OrElse TypeOf item Is Edge)
+        If Not temporary Then
+            WriteGeometry(session, part, geometry, output, settings)
+            Return
+        End If
+
+        ' NX exports the whole parent body for a direct face or edge selection.
+        ' Extract standalone geometry in display-part coordinates only for this translation.
+        Dim previousWork As Part = session.Parts.Work
+        Dim previousComponent As Component = session.Parts.WorkComponent
+        If previousWork IsNot part Then session.Parts.SetWork(part)
+        Try
+            Dim mark As Session.UndoMarkId = session.SetUndoMark(Session.MarkVisibility.Invisible, Title)
+            Try
+                Dim extracted As New Dictionary(Of Tag, NXObject)()
+                For i As Integer = 0 To geometry.Count - 1
+                    Dim item As NXObject = geometry(i)
+                    If Not (TypeOf item Is Face OrElse TypeOf item Is Edge) Then Continue For
+                    If Not extracted.ContainsKey(item.Tag) Then
+                        Dim result As Tag
+                        If TypeOf item Is Face Then
+                            UFSession.GetUFSession().Modl.ExtractFace(item.Tag, 0, result)
+                        Else
+                            UFSession.GetUFSession().Modl.CreateCurveFromEdge(item.Tag, result)
+                        End If
+                        extracted.Add(item.Tag, DirectCast(NXOpen.Utilities.NXObjectManager.Get(result), NXObject))
+                    End If
+                    geometry(i) = extracted(item.Tag)
+                Next
+                WriteGeometry(session, part, geometry, output, settings)
+            Finally
+                session.UndoToMark(mark, Nothing)
+                session.DeleteUndoMark(mark, Nothing)
+            End Try
+        Finally
+            If previousWork IsNot part Then
+                If previousComponent Is Nothing Then
+                    session.Parts.SetWork(previousWork)
+                Else
+                    Dim status As PartLoadStatus = Nothing
+                    session.Parts.SetWorkComponent(previousComponent, PartCollection.RefsetOption.PreserveRefset,
+                        PartCollection.WorkComponentOption.Given, status)
+                    If status IsNot Nothing Then status.Dispose()
+                End If
+            End If
+        End Try
+    End Sub
+
+    Private Sub CollectFeatureGeometry(feature As Feature, geometry As List(Of NXObject))
+        If TypeOf feature Is DatumCsys Then
+            Dim csys, origin As Tag
+            Dim axes As Tag() = Nothing
+            Dim planes As Tag() = Nothing
+            UFSession.GetUFSession().Modl.AskDatumCsysComponents(feature.Tag, csys, origin, axes, planes)
+            geometry.Add(DirectCast(NXOpen.Utilities.NXObjectManager.Get(csys), CartesianCoordinateSystem))
+        ElseIf TypeOf feature Is SketchFeature Then
+            geometry.AddRange(DirectCast(feature, SketchFeature).Sketch.GetAllGeometry())
+        Else
+            If TypeOf feature Is BodyFeature Then geometry.AddRange(feature.GetBodies())
+            For Each item As NXObject In feature.GetEntities()
+                If TypeOf item Is Curve OrElse TypeOf item Is NXOpen.Point OrElse TypeOf item Is CartesianCoordinateSystem Then geometry.Add(item)
+                If TypeOf item Is Sketch Then geometry.AddRange(DirectCast(item, Sketch).GetAllGeometry())
+            Next
+        End If
+    End Sub
+
+    Private Sub WriteGeometry(session As Session, part As Part, geometry As List(Of NXObject), output As String, settings As String)
         Dim writer As StepCreator = session.DexManager.CreateStepCreator()
+        Dim required As New List(Of String)()
         Try
             writer.ExportAs = StepCreator.ExportAsOption.Ap214
             writer.SettingsFile = settings
@@ -212,40 +302,41 @@ Module OrderedStepExport
             writer.LayerMask = "1-256"
             writer.ObjectTypes.Solids = True
             writer.ObjectTypes.Surfaces = True
-            writer.ObjectTypes.Curves = False
+            writer.ObjectTypes.Curves = True
+            writer.ObjectTypes.Csys = True
             writer.ExportSelectionBlock.SelectionScope = ObjectSelector.Scope.SelectedObjects
-            Dim bodies As New List(Of NXObject)()
-            For Each picked As NXObject In group
-                If TypeOf picked Is Component Then
-                    Dim countBefore As Integer = bodies.Count
-                    CollectOccurrenceBodies(DirectCast(picked, Component), bodies)
-                    If bodies.Count = countBefore Then Throw New InvalidOperationException("No solid or sheet bodies found in " & DirectCast(picked, Component).DisplayName)
-                Else
-                    bodies.Add(picked)
-                End If
-            Next
-            ' A component and one of its bodies may both be selected for the same file.
             Dim included As New Dictionary(Of Tag, Boolean)()
-            For Each body As NXObject In bodies
-                If included.ContainsKey(body.Tag) Then Continue For
-                If Not writer.ExportSelectionBlock.SelectionComp.Add(body) Then
-                    Throw New InvalidOperationException("NX could not add a selected body to the STEP export.")
+            For Each item As NXObject In geometry
+                If included.ContainsKey(item.Tag) Then Continue For
+                Dim marker As String
+                If TypeOf item Is Body Then
+                    marker = "=ADVANCED_FACE("
+                ElseIf TypeOf item Is CartesianCoordinateSystem Then
+                    marker = "=CONSTRUCTIVE_GEOMETRY_REPRESENTATION("
+                ElseIf TypeOf item Is Curve OrElse TypeOf item Is NXOpen.Point Then
+                    marker = "=GEOMETRIC_CURVE_SET("
+                Else
+                    Throw New InvalidOperationException("Unsupported STEP selection: " & item.JournalIdentifier)
                 End If
-                included.Add(body.Tag, True)
+                If Not required.Contains(marker) Then required.Add(marker)
+                If Not writer.ExportSelectionBlock.SelectionComp.Add(item) Then Throw New InvalidOperationException("NX could not export " & item.JournalIdentifier)
+                included.Add(item.Tag, True)
             Next
             writer.ProcessHoldFlag = True
             writer.Commit()
         Finally
             writer.Destroy()
         End Try
-        ' AP214 precise solid and sheet exports contain faces, even when the body has open boundaries.
         For Each line As String In File.ReadLines(output)
-            If line.IndexOf("ADVANCED_FACE(", StringComparison.OrdinalIgnoreCase) >= 0 Then Return
+            For i As Integer = required.Count - 1 To 0 Step -1
+                If line.IndexOf(required(i), StringComparison.OrdinalIgnoreCase) >= 0 Then required.RemoveAt(i)
+            Next
+            If required.Count = 0 Then Return
         Next
-        Throw New IOException("NX produced a STEP file without body faces. Check that the selection contains loaded solid or sheet geometry.")
+        Throw New IOException("The STEP translator omitted selected geometry. Missing STEP entity: " & required(0).Trim("="c, "("c))
     End Sub
 
-    Private Sub CollectOccurrenceBodies(component As Component, bodies As List(Of NXObject))
+    Private Sub CollectOccurrenceGeometry(component As Component, geometry As List(Of NXObject))
         If component.IsSuppressed Then Return
         Dim prototype As Part = TryCast(component.Prototype, Part)
         If prototype Is Nothing Then Throw New InvalidOperationException("Load component " & component.DisplayName & " before exporting.")
@@ -261,12 +352,13 @@ Module OrderedStepExport
             If member = Tag.Null Then Exit Do
             Dim objectType, subtype As Integer
             uf.Obj.AskTypeAndSubtype(member, objectType, subtype)
-            If objectType = UFConstants.UF_solid_type AndAlso subtype = UFConstants.UF_solid_body_subtype Then
-                bodies.Add(DirectCast(NXOpen.Utilities.NXObjectManager.Get(member), Body))
+            If (objectType = UFConstants.UF_solid_type AndAlso subtype = UFConstants.UF_solid_body_subtype) OrElse
+                Array.IndexOf(wireAndCsysTypes, objectType) >= 0 Then
+                geometry.Add(DirectCast(NXOpen.Utilities.NXObjectManager.Get(member), NXObject))
             End If
         Loop
         For Each child As Component In component.GetChildren()
-            CollectOccurrenceBodies(child, bodies)
+            CollectOccurrenceGeometry(child, geometry)
         Next
     End Sub
 
