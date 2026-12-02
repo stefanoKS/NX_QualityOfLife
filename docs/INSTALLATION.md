@@ -96,7 +96,7 @@ All files below are in [NX_Actions/](../NX_Actions/). The full filenames matter.
 | <img src="../NX_Actions/1-4_CoordinateSystems_PointSplineSurface.png" width="48" alt="1-4 original icon / 元のアイコン"> | [1-4_CoordinateSystems_PointSplineSurface.vb](../NX_Actions/1-4_CoordinateSystems_PointSplineSurface.vb) | [1-4_CoordinateSystems_PointSplineSurface.bmp](../NX_Actions/1-4_CoordinateSystems_PointSplineSurface.bmp) |
 | <img src="../NX_Actions/1-5_Drafting.png" width="48" alt="1-5 original icon / 元のアイコン"> | [1-5_Drafting.vb](../NX_Actions/1-5_Drafting.vb) | [1-5_Drafting.bmp](../NX_Actions/1-5_Drafting.bmp) |
 | <img src="../NX_Actions/1-6_CropBodiesAtCSYS.png" width="48" alt="1-6 crop / ボディ切り出し"> | [1-6_CropBodiesAtCSYS.vb](../NX_Actions/1-6_CropBodiesAtCSYS.vb) | [1-6_CropBodiesAtCSYS.bmp](../NX_Actions/1-6_CropBodiesAtCSYS.bmp) |
-| <img src="../NX_Actions/1-7_OrderedStepExport.png" width="48" alt="1-7 grouped STEP export"> | [1-7_OrderedStepExport.vb](../NX_Actions/1-7_OrderedStepExport.vb) | [1-7_OrderedStepExport.bmp](../NX_Actions/1-7_OrderedStepExport.bmp) |
+| <img src="../NX_Actions/1-7_OrderedStepExport.png" width="48" alt="1-7 grouped STEP export"> | [1-7_OrderedStepExport.vb](../NX_Actions/1-7_OrderedStepExport.vb) · Keep the [dialog layout](../NX_Actions/1-7_OrderedStepExport.dlx) beside the journal / 同じフォルダに配置 | [1-7_OrderedStepExport.bmp](../NX_Actions/1-7_OrderedStepExport.bmp) |
 
 <a id="first-run-en"></a>
 ### D — Run the first journal manually

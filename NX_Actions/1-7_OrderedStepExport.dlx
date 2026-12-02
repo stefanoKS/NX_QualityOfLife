@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Dialog ContainerItems="1" Expanded="1" NX="12.0.0" id="Dialog" name="Dialog" title="Ordered STEP Export" type="uicomp" version="1.0.0">
+  <item ContainerItems="4" Expanded="1" class="UGS::UICOMP_group" hierarchy="" id="exportGroups" name="exportGroups" notes="" presentation="Group" type="uicomp">
+    <PropertyList>
+      <Property class="UGS::UI::Comp::Container" dynamic="1" group="Block Specific::" hierarchy="UGS::UICOMP_group" id="Members" mask="0" name="Members" sname="Members" source="1" type="array">
+        <PropertyList Expanded="1" class="UGS::UI::Comp::Container" hierarchy="UGS::UICOMP_group" id="ContainerItems" mode="1">
+          <Property class="UICOMP_selection" hierarchy="UGS::UICOMP_group" id="picks" mask="256" name="picks" presentation="Select Object" type="uicomp">
+            <item Expanded="1" class="UICOMP_selection" hierarchy="UGS::UI::Comp::Container" icon="selection_cursor.bmp" id="picks" name="picks" notes="" presentation="Select Object" type="uicomp">
+              <PropertyList id="id" mode="0">
+                <Property ClassID="UGS::UICOMP" group="General::" hierarchy="UGS::UICOMP_selection" id="API Name" mask="16400" name="API Name" sname="BlockID" source="3" type="string" value="picks" />
+                <Property ClassID="UGS::UICOMP_selection" group="Block Specific::" hierarchy="UGS::UICOMP_selection" id="Label" mask="0" name="Label" sname="LabelString" source="3" type="utfstring" value="Select geometry" />
+                <Property ClassID="UGS::UICOMP_selection" brief="0" dynamic="0" group="Block Specific::" hierarchy="UGS::UICOMP_selection" id="Many" mask="0" name="Many" selected="1" sname="SelectMode" source="3" type="enum">
+                  <Option name="Single" value="0" />
+                  <Option name="Multiple" value="1" />
+                </Property>
+                <Property ClassID="UGS::UICOMP_selection" brief="0" dynamic="0" group="Block Specific::" hierarchy="UGS::UICOMP_selection" id="StepStatus" mask="16384" name="StepStatus" selected="1" sname="StepStatus" source="1" type="enum">
+                  <Option name="Required" value="0" />
+                  <Option name="Optional" value="1" />
+                  <Option name="Satisfied" value="2" />
+                </Property>
+                <Property ClassID="UGS::UICOMP_selection" brief="0" dynamic="0" group="Block Specific::" hierarchy="UGS::UICOMP_selection" id="MaximumScope" mask="0" name="MaximumScope" selected="3" sname="MaximumScope" source="1" type="enum">
+                  <Option name="Entire Assembly" value="3" />
+                  <Option name="Within Work Part Only" value="10" />
+                  <Option name="Within Work Part and Components" value="11" />
+                </Property>
+                <Property ClassID="UGS::UICOMP_selection" group="Block Specific::" hierarchy="UGS::UICOMP_selection" id="AutoProgress" mask="0" name="AutoProgress" sname="AutomaticProgression" source="1" type="logical" value="False" />
+              </PropertyList>
+            </item>
+          </Property>
+          <Property id="pickType" mask="256" name="pickType" type="uicomp" class="UICOMP_enum" hierarchy="UGS::UICOMP_group" presentation="Enumeration">
+            <item id="pickType" icon="styler_optionmenu.bmp" name="pickType" type="uicomp" class="UICOMP_enum" notes="" Expanded="1" hierarchy="" presentation="Enumeration">
+              <PropertyList id="id" mode="0">
+                <Property id="API Name" mask="16656" name="API Name" type="string" group="General::" sname="BlockID" value="pickType" source="3" ClassID="UGS::UICOMP" hierarchy="UGS::UICOMP_enum" />
+                <Property id="Title" mask="257" name="Title" type="utfstring" group="General::" sname="Label" value="Pick type" source="1" ClassID="UGS::UICOMP" hierarchy="UGS::UICOMP_enum" />
+              </PropertyList>
+            </item>
+          </Property>
+          <Property class="UICOMP_button" hierarchy="UGS::UICOMP_group" id="nextFile" mask="256" name="nextFile" presentation="Action Button" type="uicomp">
+            <item Expanded="1" class="UICOMP_button" hierarchy="UICOMP_selection" icon="styler_browser_pushbutton.bmp" id="nextFile" name="nextFile" notes="" presentation="Action Button" type="uicomp">
+              <PropertyList id="id" mode="0">
+                <Property ClassID="UGS::UICOMP" group="General::" hierarchy="UGS::UICOMP_button" id="API Name" mask="16400" name="API Name" sname="BlockID" source="3" type="string" value="nextFile" />
+                <Property ClassID="UGS::UICOMP" group="General::" hierarchy="UGS::UICOMP_button" id="Title" mask="0" name="Title" sname="Label" source="1" type="utfstring" value="Next" />
+              </PropertyList>
+            </item>
+          </Property>
+          <Property class="UICOMP_list_box" hierarchy="UGS::UICOMP_group" id="files" mask="256" name="files" presentation="List Box" type="uicomp">
+            <item Expanded="1" class="UICOMP_list_box" hierarchy="UICOMP_button" icon="styler_browser_multilist.bmp" id="files" name="files" notes="" presentation="List Box" type="uicomp">
+              <PropertyList id="id" mode="0">
+                <Property ClassID="UGS::UICOMP" group="General::" hierarchy="UGS::UICOMP_list_box" id="API Name" mask="16400" name="API Name" sname="BlockID" source="3" type="string" value="files" />
+                <Property ClassID="UGS::UICOMP" group="General::" hierarchy="UGS::UICOMP_list_box" id="Title" mask="0" name="Title" sname="Label" source="1" type="utfstring" value="Files to export" />
+                <Property ClassID="UGS::UICOMP_list_box" group="Block Specific::" hierarchy="UGS::UICOMP_list_box" id="Height" mask="16640" name="Height" sname="Height" source="1" type="integer" value="5" />
+              </PropertyList>
+            </item>
+          </Property>
+        </PropertyList>
+      </Property>
+      <Property ClassID="UGS::UICOMP" group="General::" hierarchy="UGS::UICOMP_group" id="API Name" mask="16400" name="API Name" sname="BlockID" source="3" type="string" value="exportGroups" />
+      <Property ClassID="UGS::UICOMP" group="General::" hierarchy="UGS::UICOMP_group" id="Title" mask="1" name="Title" sname="Label" source="1" type="utfstring" value="STEP export groups" />
+    </PropertyList>
+  </item>
+  <PropertyList id="id" mode="0">
+    <Property ClassID="UGS::UICOMP" group="General::" hierarchy="UGS::Styler::DialogItem" id="Title" mask="0" name="Title" sname="Label" source="1" type="utfstring" value="Ordered STEP Export" />
+    <Property ClassID="UGS::UICOMP" brief="0" dynamic="0" group="General::Other::" hierarchy="UGS::Styler::DialogItem" id="NavigationStyle" mask="393472" name="NavigationStyle" selected="0" sname="Navigation Style" source="1" type="enum">
+      <Option name="OK Cancel" value="0" />
+      <Option name="Close" value="1" />
+      <Option name="OK Apply Cancel" value="2" />
+    </Property>
+  </PropertyList>
+</Dialog>

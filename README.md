@@ -15,7 +15,7 @@
 
 Commands 1-1 through 1-5 take composite curves through to section drawings. Use 1-6 in Modeling to keep a local piece of each sheet or solid around every selected datum CSYS.
 
-**1-7 Ordered STEP Export** runs independently. Play the [journal](NX_Actions/1-7_OrderedStepExport.vb), enter a prefix such as `DoorSeal`, and choose an output folder in Windows Explorer. Select the entities for the first file, then click **OK**. You can mix whole components, solid or sheet bodies, individual faces and edges, curves, points, and coordinate systems. For a Datum CSYS, select the feature in the Part Navigator to include its origin and orientation. Choose **Next** to select another group or **Export** to write the queued files. For example, selecting A and B together produces `DoorSeal_1.stp`. Selecting C in the next group produces `DoorSeal_2.stp`. If a numbered file already exists, choose another prefix or folder.
+**1-7 Ordered STEP Export** runs independently. Keep the [journal](NX_Actions/1-7_OrderedStepExport.vb) and its [NX dialog layout](NX_Actions/1-7_OrderedStepExport.dlx) together. Play the journal, enter a prefix such as `DoorSeal`, and choose an output folder. For separate weatherstrip sections, set **Pick type** to **Bodies and CSYS** (or **Solid bodies** for bodies alone) and select the local body, faces, curves, points or Datum CSYS for the first file. **Next** queues that group and clears the picks in the same collector. The journal enforces the same **Pick type** for every group until you change it. Changing it removes incompatible picks from the current group. For example, the first section becomes `DoorSeal_1.stp` and the second becomes `DoorSeal_2.stp`. The list shows each filename, pick count and object types. **OK** includes the current picks and exports all groups. **Cancel** discards the batch. To export an entire component or the output of a parent feature, choose **Geometry, whole components and parent features**.
 
 ### Start here
 
@@ -50,7 +50,7 @@ Commands 1-1 through 1-5 take composite curves through to section drawings. Use 
 
 1-1〜1-5は複合曲線から断面図を作成する一連のコマンドです。1-6はモデリングで使用し、各データム座標系の周囲にあるシートまたはソリッドの一部を切り出します。
 
-**1-7 STEP連番出力**は単独で使用できます。[ジャーナル](NX_Actions/1-7_OrderedStepExport.vb)を再生し、接頭辞（例：`DoorSeal`）を入力して、エクスプローラーで出力フォルダを選びます。1ファイルにまとめる要素を複数選択して **OK** を押します。コンポーネント、ソリッド／シートボディ、個別の面・エッジ、曲線、点、座標系を混在させることができます。データム座標系はパートナビゲータでフィーチャを選ぶと、原点と向きが出力されます。**Next** で次の組を選択し、最後に **Export** で一覧のファイルを出力します。たとえば、最初に選んだAとBは `DoorSeal_1.stp` に、次に選んだCは `DoorSeal_2.stp` に入ります。同名ファイルがある場合は、別の接頭辞またはフォルダを指定してください。
+**1-7 STEP連番出力**は単独で使用できます。[ジャーナル](NX_Actions/1-7_OrderedStepExport.vb)と[ダイアログ定義](NX_Actions/1-7_OrderedStepExport.dlx)を同じフォルダに置いてください。ジャーナルを再生して接頭辞（例：`DoorSeal`）と出力フォルダを指定します。断面ごとに出力する場合は、**Pick type** で **Bodies and CSYS**（ソリッドのみなら **Solid bodies**）を選び、その断面のボディ、面、曲線、点、データム座標系などを選択します。**Next** を押すとその組が一覧に加わり、タイプフィルタを維持したまま選択内容がクリアされます。**Pick type** を変更すると、現在の組から対象外の要素だけが外れます。最初の断面は `DoorSeal_1.stp`、次の断面は `DoorSeal_2.stp` になります。一覧にはファイル名、選択数、要素の種類が表示されます。**OK** で最後の選択を含む全組を出力し、**Cancel** で一括出力を取り消します。コンポーネント全体や親フィーチャの形状を出力する場合は **Geometry, whole components and parent features** を選んでください。
 
 ### はじめに
 

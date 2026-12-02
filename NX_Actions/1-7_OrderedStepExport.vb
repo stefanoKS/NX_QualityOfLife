@@ -32,7 +32,9 @@ Module OrderedStepExport
 
             Dim folder As String = ChooseOutputFolder(UFSession.GetUFSession().Ui.GetDefaultParent())
             If folder Is Nothing Then Return
-            Dim groups As List(Of List(Of NXObject)) = SelectGroups(prefix)
+            Dim layout As String = Path.ChangeExtension(session.ExecutingJournal, ".dlx")
+            If Not File.Exists(layout) Then Throw New FileNotFoundException("Place the STEP export dialog layout beside the journal: " & layout)
+            Dim groups As List(Of List(Of NXObject)) = New GroupPicker(prefix).SelectGroups(layout)
             If groups.Count = 0 Then Return
             ExportBatch(session, part, folder, prefix, groups)
             MessageBox.Show("Exported " & groups.Count.ToString() & " STEP file(s) to " & folder, Title)
@@ -104,75 +106,170 @@ Module OrderedStepExport
         Sub GetDisplayName(kind As UInteger, <MarshalAs(UnmanagedType.LPWStr)> ByRef name As String)
     End Interface
 
-    Private Function SelectGroups(prefix As String) As List(Of List(Of NXObject))
-        Dim groups As New List(Of List(Of NXObject))()
-        Dim masks As New List(Of Selection.MaskTriple) From {
-            New Selection.MaskTriple(UFConstants.UF_component_type, 0, 0),
-            New Selection.MaskTriple(UFConstants.UF_feature_type, UFConstants.UF_all_subtype, 0),
-            New Selection.MaskTriple(UFConstants.UF_solid_type, 0, UFConstants.UF_UI_SEL_FEATURE_ANY_FACE),
-            New Selection.MaskTriple(UFConstants.UF_solid_type, 0, UFConstants.UF_UI_SEL_FEATURE_ANY_EDGE),
-            New Selection.MaskTriple(UFConstants.UF_solid_type, 0, UFConstants.UF_UI_SEL_FEATURE_SOLID_BODY),
-            New Selection.MaskTriple(UFConstants.UF_solid_type, 0, UFConstants.UF_UI_SEL_FEATURE_SHEET_BODY)}
-        For Each kind As Integer In wireAndCsysTypes
-            masks.Add(New Selection.MaskTriple(kind, UFConstants.UF_all_subtype, 0))
-        Next
-        Do
-            Dim selected As TaggedObject() = Nothing
-            Dim name As String = FileNameFor(prefix, groups.Count + 1)
-            Dim response As Selection.Response = UI.GetUI().SelectionManager.SelectTaggedObjects(
-                "Select geometry, coordinate systems or components for this file, then click OK.", name,
-                Selection.SelectionScope.AnyInAssembly, Selection.SelectionAction.ClearAndEnableSpecific,
-                True, False, masks.ToArray(), selected)
-            If response = Selection.Response.Ok AndAlso selected IsNot Nothing Then
-                Dim group As New List(Of NXObject)()
-                For Each item As TaggedObject In selected
-                    group.Add(DirectCast(item, NXObject))
-                Next
-                If group.Count = 0 Then Continue Do
-                groups.Add(group)
-            ElseIf groups.Count = 0 Then
-                Return groups
-            End If
-            Select Case ChooseGroupAction(prefix, groups)
-                Case DialogResult.OK
-                    Return groups
-                Case DialogResult.Cancel
-                    groups.Clear()
-                    Return groups
-            End Select
-        Loop
-    End Function
+    Private Class GroupPicker
+        Private ReadOnly prefix As String
+        Private ReadOnly groups As New List(Of List(Of NXObject))()
+        Private dialog As NXOpen.BlockStyler.BlockDialog
+        Private picks As NXOpen.BlockStyler.SelectObject
+        Private pickType As NXOpen.BlockStyler.Enumeration
+        Private Const Geometry As String = "Geometry and CSYS"
+        Private Const BodiesAndCsys As String = "Bodies and CSYS"
+        Private Const IncludeParents As String = "Geometry, whole components and parent features"
+        Private activeType As String = Geometry
+        Private nextFile As NXOpen.BlockStyler.Button
+        Private files As NXOpen.BlockStyler.ListBox
 
-    Private Function ChooseGroupAction(prefix As String, groups As List(Of List(Of NXObject))) As DialogResult
-        Using dialog As New Form()
-            dialog.Text = Title
-            dialog.AutoSize = True
-            dialog.AutoSizeMode = AutoSizeMode.GrowAndShrink
-            dialog.FormBorderStyle = FormBorderStyle.FixedDialog
-            dialog.StartPosition = FormStartPosition.CenterParent
-            dialog.MinimizeBox = False
-            dialog.MaximizeBox = False
-            Dim panel As New TableLayoutPanel With {.AutoSize = True, .Padding = New Padding(12)}
-            Dim summary As New ListBox With {.Width = 380, .Height = 110, .HorizontalScrollbar = True}
-            For i As Integer = 0 To groups.Count - 1
-                summary.Items.Add(FileNameFor(prefix, i + 1) & "   (" & groups(i).Count.ToString() & " selected)")
+        Public Sub New(filePrefix As String)
+            prefix = filePrefix
+        End Sub
+
+        Public Function SelectGroups(layout As String) As List(Of List(Of NXObject))
+            Using picker As NXOpen.BlockStyler.BlockDialog = UI.GetUI().CreateDialog(layout)
+                dialog = picker
+                dialog.AddInitializeHandler(AddressOf Initialize)
+                dialog.AddDialogShownHandler(AddressOf StartPicking)
+                dialog.AddUpdateHandler(AddressOf UpdateBlock)
+                dialog.AddFilterHandler(AddressOf FilterPick)
+                dialog.AddEnableOKButtonHandler(AddressOf CanExport)
+                dialog.AddOkHandler(AddressOf Finish)
+                If dialog.Launch() <> NXOpen.BlockStyler.BlockDialog.DialogResponse.Ok Then groups.Clear()
+            End Using
+            Return groups
+        End Function
+
+        Private Sub Initialize()
+            picks = DirectCast(dialog.TopBlock.FindBlock("picks"), NXOpen.BlockStyler.SelectObject)
+            pickType = DirectCast(dialog.TopBlock.FindBlock("pickType"), NXOpen.BlockStyler.Enumeration)
+            pickType.SetEnumMembers(New String() {Geometry, BodiesAndCsys, "Solid bodies", "Sheet bodies",
+                "Faces", "Edges", "Curves", "Points", "Coordinate systems", IncludeParents})
+            nextFile = DirectCast(dialog.TopBlock.FindBlock("nextFile"), NXOpen.BlockStyler.Button)
+            files = DirectCast(dialog.TopBlock.FindBlock("files"), NXOpen.BlockStyler.ListBox)
+            Dim masks As New List(Of Selection.MaskTriple) From {
+                New Selection.MaskTriple(UFConstants.UF_component_type, 0, 0),
+                New Selection.MaskTriple(UFConstants.UF_feature_type, UFConstants.UF_all_subtype, 0),
+                New Selection.MaskTriple(UFConstants.UF_solid_type, 0, UFConstants.UF_UI_SEL_FEATURE_ANY_FACE),
+                New Selection.MaskTriple(UFConstants.UF_solid_type, 0, UFConstants.UF_UI_SEL_FEATURE_ANY_EDGE),
+                New Selection.MaskTriple(UFConstants.UF_solid_type, 0, UFConstants.UF_UI_SEL_FEATURE_SOLID_BODY),
+                New Selection.MaskTriple(UFConstants.UF_solid_type, 0, UFConstants.UF_UI_SEL_FEATURE_SHEET_BODY)}
+            For Each kind As Integer In wireAndCsysTypes
+                masks.Add(New Selection.MaskTriple(kind, UFConstants.UF_all_subtype, 0))
             Next
-            summary.TopIndex = summary.Items.Count - 1
-            panel.Controls.Add(New Label With {.AutoSize = True, .Text = "Files queued for export"}, 0, 0)
-            panel.Controls.Add(summary, 0, 1)
-            Dim buttons As New FlowLayoutPanel With {.AutoSize = True}
-            Dim nextButton As New Button With {.Text = "Next", .DialogResult = DialogResult.Retry}
-            Dim export As New Button With {.Text = "Export", .DialogResult = DialogResult.OK}
-            Dim cancel As New Button With {.Text = "Cancel", .DialogResult = DialogResult.Cancel}
-            buttons.Controls.AddRange(New Control() {nextButton, export, cancel})
-            panel.Controls.Add(buttons, 0, 2)
-            dialog.Controls.Add(panel)
-            dialog.AcceptButton = nextButton
-            dialog.CancelButton = cancel
-            NXOpenUI.FormUtilities.ReparentForm(dialog)
-            Return dialog.ShowDialog()
-        End Using
-    End Function
+            ' Install the supported types once. Next must leave the active NX type filter alone.
+            picks.SetSelectionFilter(Selection.SelectionAction.ClearAndEnableSpecific, masks.ToArray())
+        End Sub
+
+        Private Sub StartPicking()
+            pickType.ValueAsString = Geometry
+            activeType = Geometry
+            picks.SetSelectedObjects(New TaggedObject() {})
+            picks.Cue = "Select entities for one STEP file. Next starts another file. OK exports."
+            RefreshSummary()
+        End Sub
+
+        Private Function MatchesPickType(item As TaggedObject) As Boolean
+            Dim csys As Boolean = TypeOf item Is CartesianCoordinateSystem OrElse TypeOf item Is DatumCsys
+            Select Case activeType
+                Case BodiesAndCsys
+                    Return TypeOf item Is Body OrElse csys
+                Case "Solid bodies"
+                    Return TypeOf item Is Body AndAlso DirectCast(item, Body).IsSolidBody
+                Case "Sheet bodies"
+                    Return TypeOf item Is Body AndAlso DirectCast(item, Body).IsSheetBody
+                Case "Faces"
+                    Return TypeOf item Is Face
+                Case "Edges"
+                    Return TypeOf item Is Edge
+                Case "Curves"
+                    Return TypeOf item Is Curve
+                Case "Points"
+                    Return TypeOf item Is NXOpen.Point
+                Case "Coordinate systems"
+                    Return csys
+                Case IncludeParents
+                    Return True
+                Case Else
+                    Return csys OrElse TypeOf item Is Body OrElse TypeOf item Is Face OrElse TypeOf item Is Edge OrElse
+                        TypeOf item Is Curve OrElse TypeOf item Is NXOpen.Point
+            End Select
+        End Function
+
+        Private Function FilterPick(block As NXOpen.BlockStyler.UIBlock, item As TaggedObject) As Integer
+            Return If(MatchesPickType(item), UFConstants.UF_UI_SEL_ACCEPT, UFConstants.UF_UI_SEL_REJECT)
+        End Function
+
+        Private Function CurrentGroup() As List(Of NXObject)
+            Dim group As New List(Of NXObject)()
+            For Each item As TaggedObject In picks.GetSelectedObjects()
+                If Not MatchesPickType(item) Then
+                    Throw New InvalidOperationException("The selection contains an object outside the current Pick type: " & activeType)
+                End If
+                group.Add(DirectCast(item, NXObject))
+            Next
+            Return group
+        End Function
+
+        Private Function UpdateBlock(block As NXOpen.BlockStyler.UIBlock) As Integer
+            Try
+                If block Is nextFile Then
+                    Dim group As List(Of NXObject) = CurrentGroup()
+                    If group.Count = 0 Then Return 0
+                    picks.SetSelectedObjects(New TaggedObject() {})
+                    groups.Add(group)
+                ElseIf block Is pickType Then
+                    activeType = pickType.ValueAsString
+                    Dim remaining As New List(Of TaggedObject)(picks.GetSelectedObjects())
+                    remaining.RemoveAll(Function(item) Not MatchesPickType(item))
+                    picks.SetSelectedObjects(remaining.ToArray())
+                ElseIf block IsNot picks Then
+                    Return 0
+                End If
+                RefreshSummary()
+                Return 0
+            Catch ex As Exception
+                MessageBox.Show(ex.Message, Title)
+                Return 1
+            End Try
+        End Function
+
+        Private Sub RefreshSummary()
+            Dim current As List(Of NXObject) = CurrentGroup()
+            Dim name As String = FileNameFor(prefix, groups.Count + 1)
+            picks.LabelString = "Select for " & name
+            nextFile.Enable = current.Count > 0
+            Dim rows As New List(Of String)()
+            For i As Integer = 0 To groups.Count - 1
+                rows.Add(DescribeGroup(FileNameFor(prefix, i + 1), groups(i)))
+            Next
+            If current.Count > 0 Then rows.Add(DescribeGroup(name, current))
+            files.SetListItems(rows.ToArray())
+        End Sub
+
+        Private Shared Function DescribeGroup(name As String, group As List(Of NXObject)) As String
+            Dim kinds As New List(Of String)()
+            For Each item As NXObject In group
+                Dim kind As String = item.GetType().Name
+                If TypeOf item Is Component Then kind = "whole component"
+                If Not kinds.Contains(kind) Then kinds.Add(kind)
+            Next
+            Return name & "  (" & group.Count.ToString() & " selected: " & String.Join(", ", kinds.ToArray()) & ")"
+        End Function
+
+        Private Function CanExport() As Boolean
+            Return groups.Count > 0 OrElse (picks IsNot Nothing AndAlso picks.GetSelectedObjects().Length > 0)
+        End Function
+
+        Private Function Finish() As Integer
+            Try
+                Dim current As List(Of NXObject) = CurrentGroup()
+                If current.Count > 0 Then groups.Add(current)
+                Return If(groups.Count > 0, 0, 1)
+            Catch ex As Exception
+                MessageBox.Show(ex.Message, Title)
+                Return 1
+            End Try
+        End Function
+    End Class
+
 
     Private Sub ExportBatch(session As Session, part As Part, folder As String, prefix As String, groups As List(Of List(Of NXObject)))
         For i As Integer = 1 To groups.Count
